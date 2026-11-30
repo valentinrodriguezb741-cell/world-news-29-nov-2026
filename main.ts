@@ -5,15 +5,26 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+// "The World in One Day" — entry for make.fun's news-image-20261129 bounty.
+// A newspaper-style front page summing up Sunday, 29 November 2026, drawn in
+// code by render.py (Pillow, deterministic, no AI art) and copied out by this
+// program. The image covers: Spain's election, Gulf strikes, the Starlink
+// report, Taiwan's local elections, the Kamchatka quake, and the biggest U.S.
+// bank failure since 2024, plus the day's other stories in the footer strip.
+const ENTRY_IMAGE = 'entry.png';
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+import { copyFileSync, existsSync } from 'node:fs';
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const entryUrl = new URL(`./${ENTRY_IMAGE}`, import.meta.url);
+if (!existsSync(entryUrl)) throw new Error(`main.ts: ${ENTRY_IMAGE} is missing beside this file`);
+copyFileSync(entryUrl, join(OUTPUT_DIR, ENTRY_IMAGE));
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
-for (const line of pictureRefusals(new URL('./entry.png', import.meta.url), { max_bytes: 1048576, max_width: 1024, max_height: 1024 })) console.error(line);
+for (const line of pictureRefusals(entryUrl, { max_bytes: 1048576, max_width: 1024, max_height: 1024 })) console.error(line);
 
 // ---- picture refusals: this block is the same in every make.fun image kit's main.ts ----
 
